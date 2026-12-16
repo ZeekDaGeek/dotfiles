@@ -5,6 +5,11 @@
    HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\notepad.exe
    Debugger (String Value):
        c:\Windows\system32\wscript.exe "H:\nvim.vbs"
+   wscript.exe has issues if a program passes in path with no quotes and double spaces, eg. C:\tmp\a  b.txt
+   Using powershell instead (flashes powershell):
+       powershell.exe -NoProfile -WindowStyle Hidden -File "H:\notepadreplace.ps1"
+   Using powershell instead (no flash):
+       conhost.exe --headless powershell.exe -NoProfile -File "H:\notepadreplace.ps1"
 ** Notes
    See wincontextmenu.org for the full command to put into nvim.vbs
 * References

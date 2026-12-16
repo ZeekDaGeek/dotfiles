@@ -1,7 +1,33 @@
 Set WshShell = WScript.CreateObject("WScript.Shell")
-If wscript.arguments.count <2 then
-    WshShell.run """%USERPROFILE%\AppData\Local\wsltty\bin\mintty.exe"" --Title ""Neovim - %1"" --WSL=""Debian"" --configdir=""%APPDATA%\wsltty"" -e zsh --login -c ""nvim $(wslpath '%1')"""
+Set args = WScript.Arguments
+Q = Chr(34)
+BS = "\"
+
+' args(0) is the notepad.exe path; everything after it is the file,
+' possibly split on spaces, so glue it back together.
+f = ""
+For i = 1 To args.Count - 1
+    If f <> "" Then f = f & " "
+    f = f & args(i)
+Next
+f = Replace(f, Q, "")
+
+mintty = Q & WshShell.ExpandEnvironmentStrings("%USERPROFILE%") & "\AppData\Local\wsltty\bin\mintty.exe" & Q
+cfg = Q & WshShell.ExpandEnvironmentStrings("%APPDATA%") & "\wsltty" & Q
+
+If f = "" Then
+    shellCmd = "nvim"
+    title = "Neovim"
 Else
-    sCmd = """%USERPROFILE%\AppData\Local\wsltty\bin\mintty.exe"" --Title ""Neovim - " & wscript.arguments(1) & " "" --WSL=""Debian"" --configdir=""%APPDATA%\wsltty"" -e zsh --login -c ""nvim $(wslpath '" & wscript.arguments(1) & "')"""
-    WshShell.run sCmd
+    ' escape single quotes for the zsh single-quoted string
+    esc = Replace(f, "'", "'" & BS & "''")
+    ' nvim -- "$(wslpath -u 'C:\path with spaces\file.txt')"
+    shellCmd = "nvim -- " & BS & Q & "$(wslpath -u '" & esc & "')" & BS & Q
+    title = "Neovim - " & f
 End If
+
+sCmd = mintty & " --Title " & Q & title & Q & _
+       " --WSL=Debian --configdir=" & cfg & _
+       " -e zsh --login -c " & Q & shellCmd & Q
+
+WshShell.Run sCmd
