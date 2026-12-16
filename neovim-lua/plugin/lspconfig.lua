@@ -75,6 +75,7 @@ protocol.CompletionItemKind = {
 }
 
 -- Set up completion using nvim_cmp with LSP source
+-- Not currently installed?
 local capabilities = require('cmp_nvim_lsp').default_capabilities(
     protocol.make_client_capabilities()
 )
@@ -132,6 +133,44 @@ vim.lsp.config('cssls', {
     capabilities = capabilities,
 })
 
+-- Dynamically detect if there's a virtual environment for this python project
+local function get_python_path()
+  -- Check for pyenv virtualenv in the current directory
+  local cwd = vim.fn.getcwd()
+  local pyenv_virtualenv = vim.fn.glob(cwd .. "/.pyenv/versions/*/bin/python")
+  if pyenv_virtualenv ~= "" then
+    return pyenv_virtualenv
+  end
+
+  -- Check for .venv directory (common for virtualenv/venv)
+  local venv_path = cwd .. "/.venv/bin/python"
+  if vim.fn.executable(venv_path) == 1 then
+    return venv_path
+  end
+
+  -- Fallback: Use pyenv's global Python
+  return vim.fn.system("pyenv which python"):gsub("%s+", "")
+end
+
+vim.lsp.config('pyright', {
+    -- on_attach = on_attach,
+    capabilities = capabilities,
+    settings = {
+        python = {
+          -- Use the dynamically detected Python path
+          pythonPath = get_python_path(),
+          -- Optional: Configure type checking strictness
+          analysis = {
+            typeCheckingMode = "basic",  -- Options: "off", "basic", "strict"
+            autoSearchPaths = true,
+            useLibraryCodeForTypes = true,
+          },
+        },
+    },
+})
+
+--[[
+--Causes deprication alerts, lets see if I notice it missing
 vim.lsp.handlers["textDocument/publishDiagnostics"] = vim.lsp.with(
     vim.lsp.diagnostic.on_publish_diagnostics, {
         underline = true,
@@ -140,6 +179,7 @@ vim.lsp.handlers["textDocument/publishDiagnostics"] = vim.lsp.with(
         severity_sort = true,
     }
 )
+--]]
 
 -- Diagnostic symbols in the sign column (gutter)
 local signs = { Error = " ", Warn = " ", Hint = " ", Info = " " }
