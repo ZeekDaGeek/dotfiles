@@ -54,3 +54,13 @@ vim.cmd [[
     exec "set listchars=tab:\uBB\\ ,trail:\uB7"
     set list
 ]]
+
+-- Maybe never actually use this and instead always use tmux
+vim.api.nvim_create_user_command("Term",
+    function(_)
+        local buf = vim.api.nvim_create_buf(false, false)
+        vim.api.nvim_open_win(buf, true, { split = "below", height = 10 })
+        vim.cmd(":terminal")
+    end,
+    {}
+)
