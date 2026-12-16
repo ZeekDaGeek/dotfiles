@@ -1,16 +1,18 @@
 local status, lualine = pcall(require, "lualine")
-if (not status) then return end
+if not status then
+    return
+end
 
 local ignored_filetypes = {
-    'NvimTree',
+    "NvimTree",
 }
 
-lualine.setup {
+lualine.setup({
     options = {
         icons_enabled = true,
-        theme = 'auto',
+        theme = "auto",
         disabled_filetypes = ignored_filetypes,
         ignore_focus = ignored_filetypes,
         globalstatus = false,
-    }
-}
+    },
+})

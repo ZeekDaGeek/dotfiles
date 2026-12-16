@@ -2,11 +2,11 @@ return {
 
     -- a engine for syntax highlighing
     {
-        'nvim-treesitter/nvim-treesitter',
+        "nvim-treesitter/nvim-treesitter",
         lazy = false,
-        build = ':TSUpdate',
+        build = ":TSUpdate",
         config = function()
-            require('nvim-treesitter').install({
+            require("nvim-treesitter").install({
                 "lua",
                 "vim",
                 "php",
@@ -20,14 +20,15 @@ return {
                 "python",
             })
 
-            vim.api.nvim_create_autocmd('FileType', {
+            vim.api.nvim_create_autocmd("FileType", {
                 callback = function(args)
                     -- prevent treesitter from taking over orgmode parser
-                    if args.match == 'org' then return end
+                    if args.match == "org" then
+                        return
+                    end
                     -- start highlighting if a parser exists for this filetype
                     if pcall(vim.treesitter.start, args.buf) then
-                        vim.bo[args.buf].indentexpr =
-                            "v:lua.require'nvim-treesitter'.indentexpr()"
+                        vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
                     end
                 end,
             })
@@ -36,11 +37,12 @@ return {
 
     {
         "iamcco/markdown-preview.nvim",
-        build = function() vim.fn["mkdp#util#install"]() end,
+        build = function()
+            vim.fn["mkdp#util#install"]()
+        end,
     },
 
     ---- Plugins that are mirrored by a vim-scripts GitHub bot (no longer updated)
     -- Save folds and cursor position on save
-    'vim-scripts/restore_view.vim',
-
+    "vim-scripts/restore_view.vim",
 }

@@ -2,23 +2,23 @@ return {
 
     -- note taking and organization file type
     {
-        'nvim-orgmode/orgmode',
+        "nvim-orgmode/orgmode",
         dependencies = {
-            'nvim-orgmode/org-bullets.nvim',
-            'williamboman/mason.nvim', -- load after mason for tree-sitter-cli
+            "nvim-orgmode/org-bullets.nvim",
+            "williamboman/mason.nvim", -- load after mason for tree-sitter-cli
         },
-        event = 'VeryLazy',
-        ft = { 'org' },
-        config = function ()
+        event = "VeryLazy",
+        ft = { "org" },
+        config = function()
             local alarm_config = {
                 -- Base directory on Windows where alarm_popup.ps1 lives
-                base_dir = 'C:\\Users\\ZeekPC\\Dropbox\\code\\alarms',
+                base_dir = "C:\\Users\\ZeekPC\\Dropbox\\code\\dotfiles\\alarm",
                 -- PowerShell script filename inside base_dir
-                script_name = 'alarm_popup.ps1',
+                script_name = "alarm_popup.ps1",
                 -- Subfolder inside base_dir containing your .wav files (or set a full Windows path)
-                sound_dir = 'C:\\Windows\\Media',
+                sound_dir = "C:\\Windows\\Media",
                 -- Fallback sound if no :snd_<name>: tag is present or the tagged file doesn't exist
-                default_sound = 'C:\\Windows\\Media\\Alarm01.wav',
+                default_sound = "C:\\Windows\\Media\\Alarm01.wav",
             }
 
             ActiveAlarms = {}
@@ -28,26 +28,26 @@ return {
                     vim.fn.jobstop(job_id)
                 end
                 ActiveAlarms = {}
-                vim.notify('Alarms dismissed', vim.log.levels.INFO)
+                vim.notify("Alarms dismissed", vim.log.levels.INFO)
             end
 
             -- Keymap to silence any ringing or snoozed alarms from inside Neovim
-            vim.keymap.set('n', '<leader>as', stop_all_alarms, { desc = 'Stop ringing Org alarms' })
+            vim.keymap.set("n", "<leader>as", stop_all_alarms, { desc = "Stop ringing Org alarms" })
 
-            require('orgmode').setup({
-                org_agenda_files = { '/Dropbox/Notes/org/**/*' },
-                org_default_notes_file = '/Dropbox/Notes/org/notes.org',
+            require("orgmode").setup({
+                org_agenda_files = { "/Dropbox/Notes/org/**/*" },
+                org_default_notes_file = "/Dropbox/Notes/org/notes.org",
 
                 org_hide_leading_stars = true,
-                win_split_mode = 'float',
+                win_split_mode = "float",
 
-                org_startup_folded = 'inherit',
+                org_startup_folded = "inherit",
 
                 notifications = {
                     enabled = true,
                     reminder_time = { 0 },
                     notifier = function(tasks)
-                        local script_path = alarm_config.base_dir .. '/' .. alarm_config.script_name
+                        local script_path = alarm_config.base_dir .. "/" .. alarm_config.script_name
 
                         for _, task in ipairs(tasks) do
                             local chosen_sound = alarm_config.default_sound
@@ -57,14 +57,14 @@ return {
                             -- Check tags for :snd_<filename>:
                             if task.tags then
                                 for _, tag in ipairs(task.tags) do
-                                    if string.lower(tag) == 'alarm' then
+                                    if string.lower(tag) == "alarm" then
                                         is_alarm = true
                                         break
                                     end
 
-                                    local sound_name = tag:match('^snd_(.+)$')
+                                    local sound_name = tag:match("^snd_(.+)$")
                                     if sound_name then
-                                        chosen_sound = alarm_config.sound_dir .. '\\' .. sound_name .. '.wav'
+                                        chosen_sound = alarm_config.sound_dir .. "\\" .. sound_name .. ".wav"
                                         is_alarm = true
                                         break
                                     end
@@ -72,16 +72,18 @@ return {
                             end
 
                             if is_alarm then
+                                -- stylua: ignore
+                                local args = {
+                                    "powershell.exe",
+                                    "-NoProfile",
+                                    "-ExecutionPolicy", "Bypass",
+                                    "-WindowStyle", "Hidden",
+                                    "-File", script_path,
+                                    "-SoundPath", chosen_sound,
+                                    "-Title", task.title,
+                                }
 
-                                local job_id = vim.fn.jobstart({
-                                    'powershell.exe',
-                                    '-NoProfile',
-                                    '-ExecutionPolicy', 'Bypass',
-                                    '-WindowStyle', 'Hidden',
-                                    '-File', script_path,
-                                    '-SoundPath', chosen_sound,
-                                    '-Title', task.title,
-                                }, {
+                                local job_id = vim.fn.jobstart(args, {
                                     on_exit = function(id)
                                         ActiveAlarms[id] = nil
                                     end,
@@ -91,8 +93,7 @@ return {
                                     ActiveAlarms[job_id] = task.title
                                 end
 
-                                vim.notify(string.format('⏰ ALARM: %s', task.title), vim.log.levels.WARN)
-
+                                vim.notify(string.format("⏰ ALARM: %s", task.title), vim.log.levels.WARN)
                             end
                         end
                     end,
@@ -100,26 +101,28 @@ return {
             })
 
             -- Patch orgmode's calendar to allow delta strings like +1h30m
-            require('zeekdageek.org-calendar-delta')
+            require("zeekdageek.org-calendar-delta")
 
-            vim.lsp.enable('org')
+            vim.lsp.enable("org")
 
-            require('org-bullets').setup {
+            require("org-bullets").setup({
                 concealcursor = false,
                 symbols = {
                     checkboxes = {
-                        todo = { "×", "@org.keyword.todo" }
-                    }
-                }
-            }
+                        todo = { "×", "@org.keyword.todo" },
+                    },
+                },
+            })
 
             -- Fix org-bullets not updating
-            vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI', 'InsertLeave' }, {
-                group = vim.api.nvim_create_augroup('org_bullets_redraw', { clear = true }),
+            vim.api.nvim_create_autocmd({ "CursorMoved", "CursorMovedI", "InsertLeave" }, {
+                group = vim.api.nvim_create_augroup("org_bullets_redraw", { clear = true }),
                 callback = function(args)
-                    if vim.bo[args.buf].filetype ~= 'org' then return end
+                    if vim.bo[args.buf].filetype ~= "org" then
+                        return
+                    end
                     local row = vim.api.nvim_win_get_cursor(0)[1]
-                    if vim.b[args.buf].org_bullets_row == row and args.event ~= 'InsertLeave' then
+                    if vim.b[args.buf].org_bullets_row == row and args.event ~= "InsertLeave" then
                         return
                     end
                     vim.b[args.buf].org_bullets_row = row
@@ -128,18 +131,18 @@ return {
             })
 
             -- Rescan newly created agenda files when they're opened/created
-            vim.api.nvim_create_autocmd({ 'BufWinEnter', 'BufWritePost' }, {
-  pattern = '*.org',
-  group = vim.api.nvim_create_augroup('org_track_new_files', { clear = true }),
-  callback = function(ev)
-    require('orgmode').files:load_file(vim.fn.fnamemodify(ev.file, ':p'), { persist = true })
-  end,
-})
+            vim.api.nvim_create_autocmd({ "BufWinEnter", "BufWritePost" }, {
+                pattern = "*.org",
+                group = vim.api.nvim_create_augroup("org_track_new_files", { clear = true }),
+                callback = function(ev)
+                    require("orgmode").files:load_file(vim.fn.fnamemodify(ev.file, ":p"), { persist = true })
+                end,
+            })
 
             -- Command for rescanning all agenda files
-            vim.api.nvim_create_user_command('OrgRescan', function()
-  require('orgmode').files:load(true)
-end, { desc = 'Re-scan org_agenda_files for new files' })
+            vim.api.nvim_create_user_command("OrgRescan", function()
+                require("orgmode").files:load(true)
+            end, { desc = "Re-scan org_agenda_files for new files" })
 
             -- Fix folding
             --[[
@@ -164,6 +167,5 @@ end, { desc = 'Re-scan org_agenda_files for new files' })
     },
 
     -- orgmode style tables
-    'dhruvasagar/vim-table-mode',
-
+    "dhruvasagar/vim-table-mode",
 }

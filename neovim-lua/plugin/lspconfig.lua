@@ -1,4 +1,4 @@
-local protocol = require('vim.lsp.protocol')
+local protocol = require("vim.lsp.protocol")
 
 local augroup_format = vim.api.nvim_create_augroup("Format", { clear = true })
 ---@diagnostic disable-next-line: unused-local, unused-function
@@ -16,13 +16,15 @@ end
 local opts = { noremap = true, silent = true }
 
 -- Diagnostics related keymaps
-vim.keymap.set('n', '<leader>e', "<Cmd>Lspsaga show_line_diagnostics<CR>", opts)
-vim.keymap.set('n', '<leader>dl', '<Cmd>Telescope diagnostics<CR>', opts) -- pneumonic: dl = diagnostics list
+vim.keymap.set("n", "<leader>e", "<Cmd>Lspsaga show_line_diagnostics<CR>", opts)
+vim.keymap.set("n", "<leader>dl", "<Cmd>Telescope diagnostics<CR>", opts) -- pneumonic: dl = diagnostics list
 
 -- Use an on_attach function to only map the following keys
 -- after the language server attaches to the current buffer
 local on_attach = function(_, bufnr)
-    local function buf_set_keymap(...) vim.api.nvim_buf_set_keymap(bufnr, ...) end
+    local function buf_set_keymap(...)
+        vim.api.nvim_buf_set_keymap(bufnr, ...)
+    end
 
     --Enable completion triggered by <c-x><c-o>
     --local function buf_set_option(...) vim.api.nvim_buf_set_option(bufnr, ...) end
@@ -32,11 +34,11 @@ local on_attach = function(_, bufnr)
     local bufopts = { noremap = true, silent = true }
 
     -- See `:help vim.lsp.*` for documentation on any of the below functions
-    buf_set_keymap('n', 'gD', '<Cmd>lua vim.lsp.buf.declaration()<CR>', bufopts)
+    buf_set_keymap("n", "gD", "<Cmd>lua vim.lsp.buf.declaration()<CR>", bufopts)
     --buf_set_keymap('n', 'gd', '<Cmd>lua vim.lsp.buf.definition()<CR>', opts) -- replaced by lspsaga
-    buf_set_keymap('n', 'gi', '<Cmd>lua vim.lsp.buf.implementation()<CR>', bufopts)
+    buf_set_keymap("n", "gi", "<Cmd>lua vim.lsp.buf.implementation()<CR>", bufopts)
     --buf_set_keymap('n', 'K', '<Cmd>lua vim.lsp.buf.hover()<CR>', opts) -- replaced by lspsaga
-    buf_set_keymap('n', '<leader>ca', '<Cmd>lua vim.lsp.buf.code_action()<CR>', bufopts)
+    buf_set_keymap("n", "<leader>ca", "<Cmd>lua vim.lsp.buf.code_action()<CR>", bufopts)
 
     local group = vim.api.nvim_create_augroup("ShowDiagnosticsOnHover", { clear = false })
     vim.api.nvim_create_autocmd("CursorHold", {
@@ -47,67 +49,65 @@ local on_attach = function(_, bufnr)
 end
 
 protocol.CompletionItemKind = {
-    '', -- Text
-    '', -- Method
-    '', -- Function
-    '', -- Constructor
-    '', -- Field
-    '', -- Variable
-    '', -- Class
-    'ﰮ', -- Interface
-    '', -- Module
-    '', -- Property
-    '', -- Unit
-    '', -- Value
-    '', -- Enum
-    '', -- Keyword
-    '', -- Snippet
-    '', -- Color
-    '', -- File
-    '', -- Reference
-    '', -- Folder
-    '', -- EnumMember
-    '', -- Constant
-    '', -- Struct
-    '', -- Event
-    'ﬦ', -- Operator
-    '', -- TypeParameter
+    "", -- Text
+    "", -- Method
+    "", -- Function
+    "", -- Constructor
+    "", -- Field
+    "", -- Variable
+    "", -- Class
+    "ﰮ", -- Interface
+    "", -- Module
+    "", -- Property
+    "", -- Unit
+    "", -- Value
+    "", -- Enum
+    "", -- Keyword
+    "", -- Snippet
+    "", -- Color
+    "", -- File
+    "", -- Reference
+    "", -- Folder
+    "", -- EnumMember
+    "", -- Constant
+    "", -- Struct
+    "", -- Event
+    "ﬦ", -- Operator
+    "", -- TypeParameter
 }
 
 -- Set up completion using nvim_cmp with LSP source
 -- Not currently installed?
-local capabilities = require('cmp_nvim_lsp').default_capabilities(
-    protocol.make_client_capabilities()
-)
+local capabilities = require("cmp_nvim_lsp").default_capabilities(protocol.make_client_capabilities())
 
-vim.lsp.config('flow', {
+vim.lsp.config("flow", {
     on_attach = on_attach,
-    capabilities = capabilities
+    capabilities = capabilities,
 })
 --vim.lsp.enable('flow')
 
-vim.lsp.config('ts_ls', {
+vim.lsp.config("ts_ls", {
     on_attach = on_attach,
     filetypes = { "typescript", "typescriptreact", "typescript.tsx", "vue" },
     cmd = { "typescript-language-server", "--stdio" },
-    capabilities = capabilities
+    capabilities = capabilities,
 })
 --vim.lsp.enable('ts_ls')
 
-vim.lsp.config('lua_ls', {
+vim.lsp.config("lua_ls", {
     on_init = function(client)
         if client.workspace_folders then
             local path = client.workspace_folders[1].name
-            if vim.uv.fs_stat(path..'/.luarc.json') or vim.uv.fs_stat(path..'/.luarc.jsonc') then
+            if vim.uv.fs_stat(path .. "/.luarc.json") or vim.uv.fs_stat(path .. "/.luarc.jsonc") then
                 return
             end
         end
 
-        client.config.settings.Lua = vim.tbl_deep_extend('force', client.config.settings.Lua, {
+        client.config.settings.Lua = vim.tbl_deep_extend("force", client.config.settings.Lua, {
             runtime = {
                 -- Tell the language server which version of Lua you're using
                 -- (most likely LuaJIT in the case of Neovim)
-                version = 'LuaJIT'
+                version = "LuaJIT",
             },
             -- Make the server aware of Neovim runtime files
             workspace = {
@@ -120,51 +120,51 @@ vim.lsp.config('lua_ls', {
                 },
                 -- or pull in all of 'runtimepath'. NOTE: this is a lot slower
                 -- library = vim.api.nvim_get_runtime_file("", true)
-            }
+            },
         })
     end,
     settings = {
-        Lua = {}
-    }
+        Lua = {},
+    },
 })
 
-vim.lsp.config('cssls', {
+vim.lsp.config("cssls", {
     on_attach = on_attach,
     capabilities = capabilities,
 })
 
 -- Dynamically detect if there's a virtual environment for this python project
 local function get_python_path()
-  -- Check for pyenv virtualenv in the current directory
-  local cwd = vim.fn.getcwd()
-  local pyenv_virtualenv = vim.fn.glob(cwd .. "/.pyenv/versions/*/bin/python")
-  if pyenv_virtualenv ~= "" then
-    return pyenv_virtualenv
-  end
+    -- Check for pyenv virtualenv in the current directory
+    local cwd = vim.fn.getcwd()
+    local pyenv_virtualenv = vim.fn.glob(cwd .. "/.pyenv/versions/*/bin/python")
+    if pyenv_virtualenv ~= "" then
+        return pyenv_virtualenv
+    end
 
-  -- Check for .venv directory (common for virtualenv/venv)
-  local venv_path = cwd .. "/.venv/bin/python"
-  if vim.fn.executable(venv_path) == 1 then
-    return venv_path
-  end
+    -- Check for .venv directory (common for virtualenv/venv)
+    local venv_path = cwd .. "/.venv/bin/python"
+    if vim.fn.executable(venv_path) == 1 then
+        return venv_path
+    end
 
-  -- Fallback: Use pyenv's global Python
-  return vim.fn.system("pyenv which python"):gsub("%s+", "")
+    -- Fallback: Use pyenv's global Python
+    return vim.fn.system("pyenv which python"):gsub("%s+", "")
 end
 
-vim.lsp.config('pyright', {
+vim.lsp.config("pyright", {
     -- on_attach = on_attach,
     capabilities = capabilities,
     settings = {
         python = {
-          -- Use the dynamically detected Python path
-          pythonPath = get_python_path(),
-          -- Optional: Configure type checking strictness
-          analysis = {
-            typeCheckingMode = "basic",  -- Options: "off", "basic", "strict"
-            autoSearchPaths = true,
-            useLibraryCodeForTypes = true,
-          },
+            -- Use the dynamically detected Python path
+            pythonPath = get_python_path(),
+            -- Optional: Configure type checking strictness
+            analysis = {
+                typeCheckingMode = "basic", -- Options: "off", "basic", "strict"
+                autoSearchPaths = true,
+                useLibraryCodeForTypes = true,
+            },
         },
     },
 })
@@ -190,7 +190,7 @@ end
 
 vim.diagnostic.config({
     virtual_text = {
-        prefix = '●'
+        prefix = "●",
     },
     update_in_insert = true,
     float = {
