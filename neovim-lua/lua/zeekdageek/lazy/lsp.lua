@@ -10,14 +10,26 @@ return {
     'nvimtools/none-ls.nvim', -- to inject LSP diagnostics, code actions, and more
     {
         'williamboman/mason.nvim', -- auto install + manage LSPs
-        opts = {}
+        config = function ()
+            require('mason').setup()
+
+            local registry = require('mason-registry')
+            registry.refresh(function()
+                local pkg = registry.get_package('tree-sitter-cli')
+                if not pkg:is_installed() then
+                    pkg:install()
+                end
+            end)
+        end,
     },
     {
         'williamboman/mason-lspconfig.nvim',
+        dependencies = { 'williamboman/mason.nvim' },
         config = function ()
             require('mason-lspconfig').setup {
                 automatic_installation = true,
             }
+
         end,
     },
 
