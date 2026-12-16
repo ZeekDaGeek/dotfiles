@@ -55,6 +55,7 @@
       path: neovim-lua/plugin/*
     ~/.config/nvim/lua/zeekdageek: neovim-lua/lua/zeekdageek
     ~/.config/nvim/init.default.lua: neovim-lua/init.lua
+    ~/.config/nvim/stylua.toml: neovim-lua/stylua.toml
     #~/.config/sessions: neovim/sessions_wsl
     # touch config/install.coc to enable coc install.
     #~/.config/nvim/coc.vim: 
