@@ -11,8 +11,9 @@ local fn = vim.fn
 local opt = vim.opt
 --local cmd = vim.cmd
 
--- restore_view.vim
-opt.viewoptions = "cursor,folds,slash,unix"
+-- restore_view.vim, fix issues with folds
+opt.viewoptions = { 'cursor', 'folds', 'slash', 'unix' }
+vim.wo.foldlevel = 99
 
 -- vim-orgmode
 --[[

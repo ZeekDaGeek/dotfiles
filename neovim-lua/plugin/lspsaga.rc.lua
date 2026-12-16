@@ -4,7 +4,10 @@ if (not status) then return end
 saga.setup {
     server_filetype_map = {
         typescript = 'typescript'
-    }
+    },
+    ui = {
+        winbar_prefix = ' %#SagaSep# › %#SagaFolder#',
+    },
 }
 
 local opts = { noremap = true, silent = true }

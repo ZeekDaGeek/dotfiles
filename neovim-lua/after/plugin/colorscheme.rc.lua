@@ -203,3 +203,20 @@ if (telescope) then
 end
 
 
+-- Fix for lspsaga's winbar
+local function nord_winbar()
+  local bg = vim.api.nvim_get_hl(0, { name = 'Normal', link = false }).bg
+  local function hl(group, fg)
+    vim.api.nvim_set_hl(0, group, { fg = fg, bg = bg })
+  end
+
+  hl('WinBar',         '#D8DEE9')
+  hl('WinBarNC',       '#4C566A')
+  hl('SagaFolderName', '#81A1C1') -- "org"
+  hl('SagaFolder',     '#81A1C1') -- folder icon
+  hl('SagaSep',        '#4C566A') -- "›"
+  hl('SagaFileName',   '#88C0D0') -- "alarms.org"
+end
+
+vim.api.nvim_create_autocmd('ColorScheme', { callback = nord_winbar })
+nord_winbar()
