@@ -134,32 +134,45 @@ vim.lsp.config("cssls", {
 })
 
 -- Dynamically detect if there's a virtual environment for this python project
-local function get_python_path()
-    -- Check for pyenv virtualenv in the current directory
-    local cwd = vim.fn.getcwd()
-    local pyenv_virtualenv = vim.fn.glob(cwd .. "/.pyenv/versions/*/bin/python")
+local function get_python_path(root)
+    root = root or vim.fn.getcwd()
+
+    -- pyenv virtualenv inside the project
+    local pyenv_virtualenv = vim.split(vim.fn.glob(root .. "/.pyenv/versions/*/bin/python"), "\n")[1]
     if pyenv_virtualenv ~= "" then
         return pyenv_virtualenv
     end
 
-    -- Check for .venv directory (common for virtualenv/venv)
-    local venv_path = cwd .. "/.venv/bin/python"
+    -- .venv (common for virtualenv/venv)
+    local venv_path = root .. "/.venv/bin/python"
     if vim.fn.executable(venv_path) == 1 then
         return venv_path
     end
 
-    -- Fallback: Use pyenv's global Python
-    return vim.fn.system("pyenv which python"):gsub("%s+", "")
+    -- Fallback: whatever pyenv resolves for this project (honors .python-version)
+    if vim.fn.executable("pyenv") == 1 then
+        local res = vim.system({ "pyenv", "which", "python" }, { text = true, cwd = root }):wait(2000)
+        if res.code == 0 then
+            return vim.trim(res.stdout)
+        end
+    end
+
+    return nil
 end
 
 vim.lsp.config("pyright", {
     -- on_attach = on_attach,
     capabilities = capabilities,
+    before_init = function(_, config)
+        local python_path = get_python_path(config.root_dir)
+        if python_path then
+            config.settings = vim.tbl_deep_extend("force", config.settings or {}, {
+                python = { pythonPath = python_path },
+            })
+        end
+    end,
     settings = {
         python = {
-            -- Use the dynamically detected Python path
-            pythonPath = get_python_path(),
-            -- Optional: Configure type checking strictness
             analysis = {
                 typeCheckingMode = "basic", -- Options: "off", "basic", "strict"
                 autoSearchPaths = true,
