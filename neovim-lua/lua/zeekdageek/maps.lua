@@ -33,12 +33,7 @@ map.set("i", "<right>", "<Nop>")
 map.set("t", "<Esc>", "<C-\\><C-n>")
 
 -- Easy sourcing
-map.set("n", "<leader>R", function()
-    vim.cmd([[
-        source $MYVIMRC
-        echo "Reloaded .vimrc"
-    ]])
-end)
+map.set("n", "<leader>R", "<Cmd>restart<CR>")
 map.set("n", "<leader>S", function()
     vim.cmd([[
         source %
