@@ -3,12 +3,11 @@ return {
     -- a engine for syntax highlighing
     {
         'nvim-treesitter/nvim-treesitter',
+        lazy = false,
         build = ':TSUpdate',
-        opts = {
-            auto_install = true,
-            ensure_installed = {
+        config = function()
+            require('nvim-treesitter').install({
                 "lua",
-                -- "org",
                 "vim",
                 "php",
                 "json",
@@ -18,21 +17,21 @@ return {
                 "toml",
                 "css",
                 "html",
-            },
-            highlight = {
-                enable = true,
-                additional_vim_regex_highlighting = { 'org' },
-            },
-            indent = {
-                enable = true,
-            },
-        },
-        --[[
-        config = function()
-            local parser_config = require "nvim-treesitter.parsers".get_parser_configs()
-            parser_config.tsx.filetype_to_parsername = { "javascript", "typescript.tsx" }
+                "python",
+            })
+
+            vim.api.nvim_create_autocmd('FileType', {
+                callback = function(args)
+                    -- prevent treesitter from taking over orgmode parser
+                    if args.match == 'org' then return end
+                    -- start highlighting if a parser exists for this filetype
+                    if pcall(vim.treesitter.start, args.buf) then
+                        vim.bo[args.buf].indentexpr =
+                            "v:lua.require'nvim-treesitter'.indentexpr()"
+                    end
+                end,
+            })
         end,
-        --]]
     },
 
     {
