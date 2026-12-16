@@ -23,16 +23,16 @@ return {
         end,
     },
     {
-        "williamboman/mason-lspconfig.nvim",
-        dependencies = { "williamboman/mason.nvim" },
+        "mason-org/mason-lspconfig.nvim",
+        dependencies = { "mason-org/mason.nvim" },
         config = function()
             require("mason-lspconfig").setup({
-                automatic_installation = true,
+                automatic_enable = true,
             })
         end,
     },
 
-    "glepnir/lspsaga.nvim", -- LSP UIs
+    "nvimdev/lspsaga.nvim", -- LSP UIs
     "L3MON4D3/LuaSnip",
     "saadparwaiz1/cmp_luasnip",
 }
