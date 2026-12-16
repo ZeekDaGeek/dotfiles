@@ -59,7 +59,6 @@ return {
                                 for _, tag in ipairs(task.tags) do
                                     if string.lower(tag) == "alarm" then
                                         is_alarm = true
-                                        break
                                     end
 
                                     local sound_name = tag:match("^snd_(.+)$")
