@@ -28,13 +28,6 @@ let g:org_todo_keyword_faces = [
     \ ]
 --]]
 
--- vim-auto-pairs
-vim.g.AutoPairsMapSpace = 0
-
--- fzf.vim
--- add Fzf to the start of all fzf.vim commands for less confusion
-vim.g.fzf_command_prefix = "Fzf"
-
 -- Highlight only when passing 80 characters
 vim.cmd([[
     highlight TooFar ctermfg=14 guifg=#EBCB8B
