@@ -41,7 +41,7 @@ return {
                 org_hide_leading_stars = true,
                 win_split_mode = "float",
 
-                org_startup_folded = "inherit",
+                org_startup_folded = "showeverything",
 
                 notifications = {
                     enabled = true,
@@ -99,8 +99,12 @@ return {
                 },
             })
 
-            -- Patch orgmode's calendar to allow delta strings like +1h30m
-            require("zeekdageek.org-calendar-delta")
+            -- Large blocks of code to extend orgmode
+            -- ext/org/calendar-delta.lua
+            --   Adds the ability to do +1h30m to quickly add a relative date
+            -- ext/org/fold.lua
+            --   Adds the ability to set a heading to be folded on load
+            require("zeekdageek.ext.org")
 
             vim.lsp.enable("org")
 
@@ -142,6 +146,27 @@ return {
             vim.api.nvim_create_user_command("OrgRescan", function()
                 require("orgmode").files:load(true)
             end, { desc = "Re-scan org_agenda_files for new files" })
+
+            -- Conceal orgmode links until you're in edit mode
+            vim.api.nvim_create_autocmd("FileType", {
+                pattern = "org",
+                group = vim.api.nvim_create_augroup("org_conceal", { clear = true }),
+                callback = function()
+                    vim.opt_local.conceallevel = 2
+                    vim.opt_local.concealcursor = "nc"
+                end,
+            })
+
+            -- Format on save
+            vim.api.nvim_create_autocmd("BufWritePre", {
+                pattern = "*.org",
+                group = vim.api.nvim_create_augroup("org_format_on_save", { clear = true }),
+                callback = function()
+                    local view = vim.fn.winsaveview()
+                    vim.cmd("silent! keepjumps normal! gggqG")
+                    vim.fn.winrestview(view)
+                end,
+            })
 
             -- Fix folding
             --[[
