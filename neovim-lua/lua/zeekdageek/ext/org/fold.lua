@@ -87,8 +87,19 @@ vim.api.nvim_create_autocmd("BufWinEnter", {
                 table.sort(to_close, function(a, b)
                     return a > b
                 end)
+
+                --[[
                 for _, lnum in ipairs(to_close) do
-                    pcall(vim.cmd, lnum .. "foldclose")
+                    -- :foldclose on an already closed fold closes its parent instead, so skip those
+                    if vim.fn.foldclosed(lnum) == -1 then
+                        pcall(vim.cmd, lnum .. "foldclose")
+                    end
+                end
+                --]]
+                for _, lnum in ipairs(to_close) do
+                    if vim.fn.foldclosed(lnum) == -1 then
+                        pcall(vim.cmd, lnum .. "foldclose")
+                    end
                 end
             end)
         end)
