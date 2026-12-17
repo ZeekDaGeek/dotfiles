@@ -1,5 +1,4 @@
 return {
-
     -- A start screen when opening vim (my form of project management)
     {
         "mhinz/vim-startify", --vim
@@ -31,9 +30,6 @@ return {
 
     -- Ctrl+HJKL move between vim panes first then Tmux panes
     "christoomey/vim-tmux-navigator", --vim
-
-    -- automatically deal with swap files
-    "gioele/vim-autoswap", --vim
 
     -- toggle making a pane fullscreen
     {

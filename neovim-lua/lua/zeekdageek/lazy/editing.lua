@@ -1,5 +1,4 @@
 return {
-
     -- Handle whitespace better when pasting
     --use 'sickill/vim-pasta' --vim
 

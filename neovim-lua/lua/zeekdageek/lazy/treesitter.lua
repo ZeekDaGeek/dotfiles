@@ -1,5 +1,4 @@
 return {
-
     -- a engine for syntax highlighing
     {
         "nvim-treesitter/nvim-treesitter",
@@ -34,15 +33,4 @@ return {
             })
         end,
     },
-
-    {
-        "iamcco/markdown-preview.nvim",
-        build = function()
-            vim.fn["mkdp#util#install"]()
-        end,
-    },
-
-    ---- Plugins that are mirrored by a vim-scripts GitHub bot (no longer updated)
-    -- Save folds and cursor position on save
-    "vim-scripts/restore_view.vim",
 }

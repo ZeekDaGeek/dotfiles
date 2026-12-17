@@ -1,5 +1,4 @@
 return {
-
     --  Git tool for vim
     "tpope/vim-fugitive",
     {
